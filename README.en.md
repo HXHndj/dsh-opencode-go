@@ -227,6 +227,10 @@ The host and browser communicate through DSH Typert RPC using the interfaces in 
 
 The `x-opencode-session` header carries a stable form of the conversation ID for gateway prompt-cache affinity (printable ASCII IDs pass through verbatim; non-printable or reserved-prefix IDs are hashed with `sha256 + base64url`, containing no message content).
 
+### Session title output budget
+
+DSH dispatches auxiliary calls such as session titles and compaction through the same route. A rolling title gets a 64-token allowance and length-truncated responses are discarded, while thinking spends from that same allowance. The adapter therefore treats `purpose: 'session-title'` specially: an unspecified effort selects the lowest supported level (Off when available); without an output budget it defaults to 1024 tokens, reserves at least 1024 tokens beside a numeric thinking budget, and stays within both the model and the configured output caps. The official Go gateway accepts disabled thinking for DeepSeek V4.1 Flash even when the catalog omits the toggle, so the plugin adds Off on the official endpoint and lets titles use DSH's 64-token default. After changing a protocol or its reasoning controls, inspect the payloads for chat, compaction and titles, and verify the initial title, an unchanged title on a follow-up, and a new title after a clear topic change. [Issue #151](https://github.com/Duskriver/dsh-opencode-go/issues/151)
+
 Development requires Node.js `^22.19.0 || >=24.0.0`. The development environment pins DSH `0.2.1-rc.5` and Cordis `4.0.5` (runtime Cordis `^4.0.5`).
 
 ```sh
